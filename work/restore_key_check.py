@@ -14,6 +14,7 @@ from pathlib import Path
 DEC = Path(__file__).resolve().parent / "dec" / "smali_classes2" / "com" / "dayo" / "ping"
 RL = DEC / "RemoteLicenseClient.smali"
 KA = DEC / "KeyActivity.smali"
+BUILDCONFIG = DEC / "BuildConfig.smali"
 
 VALIDATE = """.method public static validate(Landroid/content/Context;Ljava/lang/String;)Lcom/dayo/ping/KeyActivity$Result;
     .locals 7
@@ -182,7 +183,7 @@ HEARTBEAT_ONCE = """.method private static heartbeatOnce()V
 
     invoke-virtual {v2, v3, v4}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
 
-    const-string v3, "https://proxyapi-lnrpsgr3.manus.space/api/apk-heartbeat"
+    const-string v3, "__HEARTBEAT_URL__"
 
     const-string v4, "POST"
 
@@ -290,8 +291,17 @@ def main():
             1,
         )
 
+    # Follow whatever host repoint_server.py wrote into BuildConfig.
+    base = ""
+    bc = BUILDCONFIG.read_text(encoding="utf-8")
+    m = re.search(r'KEY_SYSTEM_BASE_URL:Ljava/lang/String;\s*=\s*"([^"]+)"', bc)
+    if m:
+        base = m.group(1).rstrip("/")
+    heartbeat_url = base + "/api/apk-heartbeat"
+    heartbeat_body = HEARTBEAT_ONCE.replace("__HEARTBEAT_URL__", heartbeat_url)
+
     rl = replace_method(rl, "validate", "public static validate(Landroid/content/Context;Ljava/lang/String;)Lcom/dayo/ping/KeyActivity$Result;", VALIDATE)
-    rl = replace_method(rl, "heartbeatOnce", "private static heartbeatOnce()V", HEARTBEAT_ONCE)
+    rl = replace_method(rl, "heartbeatOnce", "private static heartbeatOnce()V", heartbeat_body)
     rl = replace_method(rl, "startHeartbeat", "public static startHeartbeat(Landroid/app/Activity;)V", START_HEARTBEAT)
 
     # Signature check: the server is the authority, so accept the new signer.
