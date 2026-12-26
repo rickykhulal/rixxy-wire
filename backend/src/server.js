@@ -1,4 +1,5 @@
 // RIXXY MODZ backend. Node built-ins only, so Railway and Discord hosting both work.
+import "./load-env.js";
 import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";

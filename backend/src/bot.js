@@ -149,7 +149,7 @@ export function startBot() {
     partials: [Partials.Channel]
   });
 
-  client.once("ready", async () => {
+  client.once("clientReady", async () => {
     console.log(`[bot] online as ${client.user.tag}`);
     if (GUILD_ID) await registerCommands(client);
   });
