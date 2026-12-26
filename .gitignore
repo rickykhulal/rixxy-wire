@@ -1,0 +1,24 @@
+# APKs (large binaries, not source)
+*.apk
+*.idsig
+*.xapk
+
+# decoded app tree (large, rebuilt by the patch scripts)
+work/dec/
+work/tmp/
+work/apk/
+
+# build output
+build/
+
+# secrets
+backend/.env
+backend/data/
+backend/node_modules/
+*.jks
+*.keystore
+jdk21/
+
+# OS
+.DS_Store
+Thumbs.db

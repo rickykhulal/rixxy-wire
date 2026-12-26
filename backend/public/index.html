@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>RIXXY MODZ · Panel</title>
+    <style>
+      :root {
+        --bg: #14070a;
+        --card: #1e0c10;
+        --line: #3a161c;
+        --red: #ff3b2f;
+        --text: #f6e9ea;
+        --dim: #b9959a;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        font-family: ui-sans-serif, system-ui, "Segoe UI", Roboto, sans-serif;
+        background: radial-gradient(1200px 600px at 50% -10%, #3a0f14, var(--bg));
+        color: var(--text);
+        min-height: 100vh;
+      }
+      header {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 18px 22px;
+        border-bottom: 1px solid var(--line);
+      }
+      .logo {
+        width: 34px; height: 34px; border-radius: 10px;
+        background: linear-gradient(145deg, #ff5a3c, #a30d12);
+        display: grid; place-items: center; font-weight: 800;
+      }
+      h1 { font-size: 17px; margin: 0; letter-spacing: .08em; }
+      .sp { flex: 1; }
+      main { max-width: 1000px; margin: 0 auto; padding: 22px; display: grid; gap: 18px; }
+      .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px; }
+      .card h2 { margin: 0 0 14px; font-size: 14px; letter-spacing: .1em; color: var(--dim); text-transform: uppercase; }
+      label { display: block; font-size: 12px; color: var(--dim); margin: 10px 0 4px; }
+      input, textarea, select {
+        width: 100%; padding: 10px 12px; border-radius: 9px; border: 1px solid var(--line);
+        background: #12060a; color: var(--text); font: inherit; font-size: 14px;
+      }
+      textarea { min-height: 74px; resize: vertical; }
+      button {
+        cursor: pointer; border: 0; border-radius: 9px; padding: 10px 16px;
+        font: inherit; font-weight: 600; font-size: 13px;
+        background: var(--red); color: #fff;
+      }
+      button.ghost { background: #2a1218; color: var(--text); border: 1px solid var(--line); }
+      button:disabled { opacity: .5; cursor: not-allowed; }
+      .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end; }
+      .row > * { flex: 1; min-width: 120px; }
+      .row > button { flex: 0 0 auto; }
+      table { width: 100%; border-collapse: collapse; font-size: 13px; }
+      th, td { text-align: left; padding: 9px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+      th { color: var(--dim); font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: .08em; }
+      code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12.5px; }
+      .tag { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+      .ok { background: #16361f; color: #7ee2a0; }
+      .bad { background: #3d1418; color: #ff8f88; }
+      .warn { background: #3a2c10; color: #ffcf70; }
+      .muted { color: var(--dim); font-size: 12px; }
+      .msg { min-height: 18px; font-size: 12.5px; color: var(--dim); }
+      .switch { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--text); }
+      .switch input { width: auto; }
+      .hidden { display: none; }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="logo">R</div>
+      <h1>RIXXY MODZ</h1>
+      <div class="sp"></div>
+      <button class="ghost" id="logout">Salir</button>
+    </header>
+
+    <main>
+      <section class="card" id="login-card">
+        <h2>Entrar</h2>
+        <label>Token de admin (ADMIN_TOKEN)</label>
+        <div class="row">
+          <input id="token" type="password" placeholder="pega tu token" autocomplete="current-password" />
+          <button id="login-btn">Entrar</button>
+        </div>
+        <p class="msg" id="login-msg"></p>
+      </section>
+
+      <div id="app" class="hidden" style="display:grid;gap:18px">
+        <section class="card">
+          <h2>Estado del servidor</h2>
+          <div class="switch">
+            <input type="checkbox" id="maintenance" />
+            <label for="maintenance" style="margin:0">Mantenimiento activo (bloquea todas las keys)</label>
+          </div>
+          <label>Titulo de mantenimiento</label>
+          <input id="mTitle" />
+          <label>Mensaje de mantenimiento</label>
+          <textarea id="mMsg"></textarea>
+          <label>URL del canal (WhatsApp / Discord)</label>
+          <input id="community" />
+          <label>URL para obtener key</label>
+          <input id="getKey" />
+          <div class="row">
+            <div><label>Version actual</label><input id="latestVersion" /></div>
+            <div><label>Version minima</label><input id="minVersion" /></div>
+            <button id="save-config">Guardar</button>
+          </div>
+          <p class="msg" id="config-msg"></p>
+        </section>
+
+        <section class="card">
+          <h2>Crear keys</h2>
+          <div class="row">
+            <div><label>Cantidad</label><input id="count" type="number" value="1" min="1" max="100" /></div>
+            <div><label>Dias (0 = permanente)</label><input id="days" type="number" value="30" min="0" /></div>
+            <div><label>Limite de dispositivos (0 = sin limite)</label><input id="deviceLimit" type="number" value="1" min="0" /></div>
+            <div><label>Nota</label><input id="note" placeholder="cliente / lote" /></div>
+            <button id="create">Crear</button>
+          </div>
+          <div class="switch" style="margin-top:12px">
+            <input type="checkbox" id="lockDevice" />
+            <label for="lockDevice" style="margin:0">Ligar key al primer dispositivo</label>
+          </div>
+          <p class="msg" id="create-msg"></p>
+        </section>
+
+        <section class="card">
+          <h2>Keys (<span id="key-count">0</span>)</h2>
+          <div class="row">
+            <input id="search" placeholder="Buscar key o nota..." />
+            <button class="ghost" id="refresh">Recargar</button>
+            <button class="ghost" id="backup">Backup a Discord</button>
+          </div>
+          <div style="overflow:auto;margin-top:12px">
+            <table>
+              <thead>
+                <tr>
+                  <th>Key</th><th>Estado</th><th>Vence</th><th>Dispositivos</th><th>Nota</th><th></th>
+                </tr>
+              </thead>
+              <tbody id="keys"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <script>
+      const $ = (id) => document.getElementById(id);
+      let token = sessionStorage.getItem("rixxy_token") || "";
+      let state = { config: {}, keys: [] };
+
+      const fmtDate = (ms) => (ms ? new Date(ms).toLocaleString() : "permanente");
+      const statusTag = (k) => {
+        if (k.status !== "active") return `<span class="tag bad">${k.status}</span>`;
+        if (k.days !== 0 && k.expiresAt && k.expiresAt <= Date.now())
+          return '<span class="tag warn">vencida</span>';
+        return '<span class="tag ok">activa</span>';
+      };
+
+      async function api(path, options = {}) {
+        const res = await fetch(path, {
+          ...options,
+          headers: {
+            "content-type": "application/json",
+            "x-admin-token": token,
+            ...(options.headers || {})
+          }
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || `Error ${res.status}`);
+        return data;
+      }
+
+      function render() {
+        const c = state.config;
+        $("maintenance").checked = !!c.maintenance;
+        $("mTitle").value = c.maintenanceTitle || "";
+        $("mMsg").value = c.maintenanceMessage || "";
+        $("community").value = c.communityUrl || "";
+        $("getKey").value = c.getKeyUrl || "";
+        $("latestVersion").value = c.latestVersion || "";
+        $("minVersion").value = c.minVersion || "";
+
+        const q = $("search").value.trim().toLowerCase();
+        const rows = state.keys.filter(
+          (k) => !q || k.key.toLowerCase().includes(q) || (k.note || "").toLowerCase().includes(q)
+        );
+        $("key-count").textContent = state.keys.length;
+        $("keys").innerHTML = rows
+          .map(
+            (k) => `
+          <tr>
+            <td><code>${k.key}</code></td>
+            <td>${statusTag(k)}</td>
+            <td class="muted">${k.days === 0 ? "permanente" : fmtDate(k.expiresAt)}</td>
+            <td class="muted">${(k.devices || []).length}${k.deviceLimit ? " / " + k.deviceLimit : ""}</td>
+            <td class="muted">${k.note || ""}</td>
+            <td style="white-space:nowrap">
+              <button class="ghost" data-act="extend" data-key="${k.key}">+30d</button>
+              <button class="ghost" data-act="permanent" data-key="${k.key}">∞</button>
+              <button class="ghost" data-act="reset-devices" data-key="${k.key}">Reset</button>
+              <button class="ghost" data-act="${k.status === "active" ? "revoke" : "enable"}" data-key="${k.key}">${
+                k.status === "active" ? "Revocar" : "Activar"
+              }</button>
+              <button class="ghost" data-act="delete" data-key="${k.key}">Borrar</button>
+            </td>
+          </tr>`
+          )
+          .join("");
+      }
+
+      async function load() {
+        state = await api("/api/admin/state");
+        render();
+      }
+
+      async function login() {
+        token = $("token").value.trim();
+        if (!token) return ($("login-msg").textContent = "Pon el token.");
+        try {
+          await load();
+          sessionStorage.setItem("rixxy_token", token);
+          $("login-card").classList.add("hidden");
+          $("app").classList.remove("hidden");
+          $("login-msg").textContent = "";
+        } catch (err) {
+          $("login-msg").textContent = err.message;
+        }
+      }
+
+      $("login-btn").onclick = login;
+      $("token").onkeydown = (e) => e.key === "Enter" && login();
+      $("logout").onclick = () => {
+        sessionStorage.removeItem("rixxy_token");
+        location.reload();
+      };
+      $("refresh").onclick = () => load().catch((e) => alert(e.message));
+      $("search").oninput = render;
+
+      $("save-config").onclick = async () => {
+        $("config-msg").textContent = "Guardando...";
+        try {
+          const { config } = await api("/api/admin/config", {
+            method: "POST",
+            body: JSON.stringify({
+              maintenance: $("maintenance").checked,
+              maintenanceTitle: $("mTitle").value,
+              maintenanceMessage: $("mMsg").value,
+              communityUrl: $("community").value,
+              getKeyUrl: $("getKey").value,
+              latestVersion: $("latestVersion").value,
+              minVersion: $("minVersion").value
+            })
+          });
+          state.config = config;
+          $("config-msg").textContent = "Guardado.";
+        } catch (err) {
+          $("config-msg").textContent = err.message;
+        }
+      };
+
+      $("create").onclick = async () => {
+        $("create-msg").textContent = "Creando...";
+        try {
+          const { created } = await api("/api/admin/keys", {
+            method: "POST",
+            body: JSON.stringify({
+              count: Number($("count").value),
+              days: Number($("days").value),
+              deviceLimit: Number($("deviceLimit").value),
+              note: $("note").value,
+              lockDevice: $("lockDevice").checked
+            })
+          });
+          $("create-msg").textContent = "Creadas: " + created.map((k) => k.key).join(", ");
+          await load();
+        } catch (err) {
+          $("create-msg").textContent = err.message;
+        }
+      };
+
+      $("backup").onclick = async () => {
+        try {
+          await api("/api/admin/backup", { method: "POST" });
+          alert("Backup enviado a Discord.");
+        } catch (err) {
+          alert(err.message);
+        }
+      };
+
+      $("keys").onclick = async (e) => {
+        const btn = e.target.closest("button[data-act]");
+        if (!btn) return;
+        const key = encodeURIComponent(btn.dataset.key);
+        const act = btn.dataset.act;
+        try {
+          if (act === "delete") {
+            if (!confirm("Borrar " + btn.dataset.key + "?")) return;
+            await api(`/api/admin/keys/${key}`, { method: "DELETE" });
+          } else if (act === "extend") {
+            await api(`/api/admin/keys/${key}/extend`, {
+              method: "POST",
+              body: JSON.stringify({ days: 30 })
+            });
+          } else {
+            await api(`/api/admin/keys/${key}/${act}`, { method: "POST" });
+          }
+          await load();
+        } catch (err) {
+          alert(err.message);
+        }
+      };
+
+      if (token) login();
+    </script>
+  </body>
+</html>

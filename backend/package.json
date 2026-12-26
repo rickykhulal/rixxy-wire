@@ -1,0 +1,21 @@
+{
+  "name": "rixxy-modz-backend",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "License and config backend for the RIXXY MODZ app.",
+  "main": "src/server.js",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --env-file=.env --watch src/server.js",
+    "backup": "node scripts/discord-backup.js",
+    "restore": "node scripts/discord-restore.js",
+    "newkey": "node scripts/new-key.js"
+  },
+  "dependencies": {
+    "discord.js": "^14.29.0"
+  }
+}
